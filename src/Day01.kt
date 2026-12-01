@@ -1,20 +1,26 @@
+import java.util.PriorityQueue
+
 fun main() {
-    fun part1(input: List<String>): Int {
-        return input.size
+    fun solve(input: List<Int>, mostCommon: Boolean = true): Long {
+        val freqMap = input.groupingBy { it }.eachCount()
+
+        val heap =
+            PriorityQueue<Map.Entry<Int, Int>>(if (mostCommon) compareBy { it.value } else compareByDescending { it.value })
+
+        for (entry in freqMap) {
+            heap.offer(entry)
+
+            if (heap.size > 3) {
+                heap.poll()
+            }
+        }
+
+        return heap.fold(1L) { acc, entry -> acc * entry.key }
     }
 
-    fun part2(input: List<String>): Int {
-        return input.size
-    }
+    fun part1(input: List<String>): Long = solve(input.map(String::toInt))
+    fun part2(input: List<String>): Long = solve(input.map(String::toInt), mostCommon = false)
 
-    // Test if implementation meets criteria from the description, like:
-    check(part1(listOf("test_input")) == 1)
-
-    // Or read a large test input from the `src/Day01_test.txt` file:
-    val testInput = readInput("Day01_test")
-    check(part1(testInput) == 1)
-
-    // Read the input from the `src/Day01.txt` file.
     val input = readInput("Day01")
     part1(input).println()
     part2(input).println()
